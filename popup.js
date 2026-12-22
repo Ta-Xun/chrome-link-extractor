@@ -1,35 +1,37 @@
-// popup.js - 弹出窗口的逻辑
+const extractBtn = document.getElementById('extractBtn');
+const statusEl = document.getElementById('status');
 
-document.getElementById('extractBtn').addEventListener('click', async () => {
+function setStatus(kind, message) {
+  statusEl.className = `status ${kind}`;
+  statusEl.textContent = message;
+}
+
+extractBtn.addEventListener('click', async () => {
+  extractBtn.disabled = true;
+  setStatus('info', '正在提取链接…');
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    
-    // 向content script发送提取命令
-    chrome.tabs.sendMessage(tab.id, { action: 'extractLinks' }, (response) => {
-      const statusEl = document.getElementById('status');
-      
-      if (chrome.runtime.lastError) {
-        statusEl.className = 'status error';
-        statusEl.textContent = '⚠️ 无法在此页面提取链接';
-        return;
-      }
-      
-      if (response && response.success) {
-        statusEl.className = 'status success';
-        statusEl.textContent = `✅ 成功提取 ${response.count} 个链接`;
-      } else {
-        statusEl.className = 'status error';
-        statusEl.textContent = '❌ 提取失败，请重试';
-      }
-      
-      // 3秒后自动关闭
-      setTimeout(() => {
-        window.close();
-      }, 1500);
+    if (tab?.id === undefined) {
+      setStatus('error', '找不到当前标签页。');
+      return;
+    }
+    const [result] = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      files: ['content.js']
     });
-  } catch (error) {
-    const statusEl = document.getElementById('status');
-    statusEl.className = 'status error';
-    statusEl.textContent = '⚠️ 出错：' + error.message;
+    if (!Number.isInteger(result?.result)) {
+      setStatus('error', '未能获取提取结果，请重试。');
+      return;
+    }
+    if (result.result === 0) {
+      setStatus('info', '没有找到可打开的 HTTP 或 HTTPS 链接。');
+      return;
+    }
+    setStatus('success', `成功提取 ${result.result} 个链接`);
+    setTimeout(() => window.close(), 750);
+  } catch {
+    setStatus('error', '此页面无法提取链接，请在普通网页上重试。');
+  } finally {
+    extractBtn.disabled = false;
   }
 });

@@ -28,7 +28,7 @@
 
 1. **下载扩展**
    ```bash
-   git clone https://github.com/[用户名]/chrome-link-extractor.git
+   git clone https://github.com/Ta-Xun/chrome-link-extractor.git
    cd chrome-link-extractor
    ```
 
@@ -87,7 +87,6 @@ chrome-link-extractor/
 ├── popup.html        # 弹出窗口UI
 ├── popup.js          # 弹出窗口逻辑
 ├── content.js        # 链接识别和窗口创建
-├── background.js     # 后台服务脚本
 └── README.md         # 说明文档
 ```
 
@@ -99,8 +98,10 @@ chrome-link-extractor/
 <a href="/page">链接文本</a>
 <button onclick="location.href='/page'">按钮</button>
 <div data-url="http://example.com">自定义</div>
-<span role="button" onclick="...">伪按钮</span>
+<span role="button" data-href="/page">自定义按钮</span>
 ```
+
+仅保留 HTTP 和 HTTPS 链接。自定义事件只识别简单的字面量跳转。
 
 ### ❌ 不识别的类型
 

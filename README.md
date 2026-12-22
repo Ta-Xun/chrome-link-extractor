@@ -26,7 +26,6 @@ chrome-link-extractor/
 ├── popup.html         # 弹出窗口界面
 ├── popup.js           # 弹出窗口逻辑
 ├── content.js         # 内容脚本（主要逻辑）
-├── background.js      # Service Worker（后台脚本）
 └── README.md          # 本文件
 ```
 
@@ -34,9 +33,8 @@ chrome-link-extractor/
 
 ### manifest.json
 - 插件配置文件（Manifest V3标准）
-- 声明权限：`scripting`、`tabs`、`storage`
-- 配置background service worker
-- 配置content script在所有页面运行
+- 声明权限：`activeTab`、`scripting`
+- 点击扩展并启动提取后，只在当前标签页注入脚本
 
 ### popup.html / popup.js
 - 点击插件图标显示的弹出窗口
@@ -57,12 +55,6 @@ chrome-link-extractor/
   - **拉伸功能** - 拖动右下角调整窗口大小
   - **链接操作** - 复制、打开、新标签页打开
   - **最小化** - 折叠窗口内容
-
-### background.js
-- Service Worker（后台脚本）
-- 功能：
-  - 处理新标签页打开请求
-  - 管理插件生命周期事件
 
 ## 🚀 使用指南
 
@@ -101,14 +93,14 @@ chrome-link-extractor/
 ### 识别的链接类型
 
 1. **标准链接** - `<a href="...">` 标签
-2. **按钮链接** - 带`onclick`或`data-href`的按钮
+2. **按钮链接** - 带地址属性或简单字面量 `onclick` 跳转的按钮
 3. **自定义元素** - 带`data-url`、`data-href`的任何元素
 4. **相对URL** - 自动转换为绝对URL
 5. **外部链接** - 完整的HTTP/HTTPS链接
 
 ### 过滤规则
 
-- ✅ 包含有效的URL
+- ✅ 只保留有效的 HTTP 和 HTTPS URL
 - ❌ 排除锚点链接（#开头）
 - ❌ 排除JavaScript代码（javascript:开头）
 - ✅ 自动去除重复链接
@@ -182,7 +174,7 @@ chrome-link-extractor/
 
 ## 📱 兼容性
 
-- ✅ Chrome 88+（Manifest V3支持）
+- ✅ Chrome 90+（Manifest V3支持）
 - ✅ Edge（基于Chromium）
 - ✅ Brave浏览器
 - ✅ Opera浏览器
